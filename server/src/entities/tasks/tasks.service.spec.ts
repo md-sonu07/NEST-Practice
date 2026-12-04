@@ -1,7 +1,7 @@
 import { NotFoundException } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { TaskStatus } from './entities/task.entity.js';
+import { TaskPriority, TaskStatus } from './entities/task.entity.js';
 import { TasksRepository } from './repositories/tasks.repository.js';
 import { TasksService } from './tasks.service.js';
 
@@ -70,5 +70,28 @@ describe('TasksService', () => {
       NotFoundException,
     );
     expect(() => service.remove(missingId)).toThrow(NotFoundException);
+  });
+
+  it('should default priority to MEDIUM, filter by priority, and allow clearing description', () => {
+    const first = service.create({
+      title: 'High priority task',
+      description: 'Needs attention',
+      priority: TaskPriority.HIGH,
+    });
+    const second = service.create({ title: 'Default priority task' });
+
+    expect(first.priority).toBe(TaskPriority.HIGH);
+    expect(second.priority).toBe(TaskPriority.MEDIUM);
+
+    const highOnly = service.findAll({
+      priority: TaskPriority.HIGH,
+      page: 1,
+      limit: 10,
+    });
+    expect(highOnly.items).toHaveLength(1);
+    expect(highOnly.items[0].id).toBe(first.id);
+
+    const cleared = service.update(first.id, { description: null });
+    expect(cleared.description).toBeNull();
   });
 });
