@@ -5,6 +5,10 @@ import type {
   TaskStatus,
   UpdateTaskPayload,
 } from '../types/task';
+import { Button } from './ui/Button';
+import { Dropdown, type DropdownOption } from './ui/Dropdown';
+import { Input } from './ui/Input';
+import { Textarea } from './ui/Textarea';
 
 interface EditTaskDialogProps {
   task: Task | null;
@@ -12,14 +16,21 @@ interface EditTaskDialogProps {
   onSave: (id: string, payload: UpdateTaskPayload) => Promise<void>;
 }
 
+const STATUS_OPTIONS: DropdownOption<TaskStatus>[] = [
+  { value: 'OPEN', label: 'Open', dotClass: 'bg-zinc-400' },
+  { value: 'IN_PROGRESS', label: 'In Progress', dotClass: 'bg-sky-500' },
+  { value: 'DONE', label: 'Done', dotClass: 'bg-emerald-500' },
+];
+
+const PRIORITY_OPTIONS: DropdownOption<TaskPriority>[] = [
+  { value: 'LOW', label: 'Low', dotClass: 'bg-zinc-400' },
+  { value: 'MEDIUM', label: 'Medium', dotClass: 'bg-amber-500' },
+  { value: 'HIGH', label: 'High', dotClass: 'bg-rose-500' },
+];
+
 export function EditTaskDialog({ task, onClose, onSave }: EditTaskDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const headingId = useId();
-  const titleId = useId();
-  const titleErrorId = useId();
-  const descId = useId();
-  const statusId = useId();
-  const priorityId = useId();
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -49,7 +60,8 @@ export function EditTaskDialog({ task, onClose, onSave }: EditTaskDialogProps) {
   }, [task]);
 
   const trimmedTitle = title.trim();
-  const titleInvalid = titleTouched && trimmedTitle.length === 0;
+  const titleError =
+    titleTouched && trimmedTitle.length === 0 ? 'Title cannot be empty.' : null;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -87,95 +99,78 @@ export function EditTaskDialog({ task, onClose, onSave }: EditTaskDialogProps) {
         e.preventDefault();
         if (!saving) onClose();
       }}
-      className="modal-dialog"
+      className="m-auto w-[min(32rem,calc(100vw-2rem))] overflow-visible rounded-2xl border border-zinc-200 bg-white p-6 text-zinc-900 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"
     >
-      <div className="dialog-header">
-        <h1 id={headingId} className="dialog-title">
-          Edit Task
+      <div className="mb-4 flex items-center justify-between">
+        <h1 id={headingId} className="text-base font-semibold">
+          Edit task
         </h1>
+        <button
+          type="button"
+          onClick={onClose}
+          disabled={saving}
+          aria-label="Close edit dialog"
+          className="rounded-lg p-1 text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+        >
+          <svg className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+            <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
+          </svg>
+        </button>
       </div>
 
-      <form onSubmit={handleSubmit} className="dialog-form" noValidate>
-        <div className="field">
-          <label htmlFor={titleId}>Title</label>
-          <input
-            id={titleId}
-            type="text"
-            autoFocus
-            required
-            maxLength={120}
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            onBlur={() => setTitleTouched(true)}
-            aria-invalid={titleInvalid ? 'true' : 'false'}
-            aria-describedby={titleInvalid ? titleErrorId : undefined}
-            className={titleInvalid ? 'is-invalid' : undefined}
+      <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+        <Input
+          label="Title"
+          type="text"
+          autoFocus
+          required
+          maxLength={120}
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          onBlur={() => setTitleTouched(true)}
+          error={titleError}
+        />
+
+        <Textarea
+          label="Notes"
+          rows={3}
+          maxLength={500}
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          placeholder="Leave empty to clear notes"
+        />
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <Dropdown
+            label="Status"
+            value={status}
+            options={STATUS_OPTIONS}
+            onChange={setStatus}
           />
-          {titleInvalid && (
-            <p id={titleErrorId} className="error-msg">
-              Title cannot be empty.
-            </p>
-          )}
-        </div>
-
-        <div className="field">
-          <label htmlFor={descId}>Description</label>
-          <textarea
-            id={descId}
-            rows={3}
-            maxLength={500}
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="Leave empty to clear description"
+          <Dropdown
+            label="Priority"
+            value={priority}
+            options={PRIORITY_OPTIONS}
+            onChange={setPriority}
           />
-        </div>
-
-        <div className="form-row">
-          <div className="field field-grow">
-            <label htmlFor={statusId}>Status</label>
-            <select
-              id={statusId}
-              value={status}
-              onChange={(e) => setStatus(e.target.value as TaskStatus)}
-            >
-              <option value="OPEN">Open</option>
-              <option value="IN_PROGRESS">In Progress</option>
-              <option value="DONE">Done</option>
-            </select>
-          </div>
-
-          <div className="field field-grow">
-            <label htmlFor={priorityId}>Priority</label>
-            <select
-              id={priorityId}
-              value={priority}
-              onChange={(e) => setPriority(e.target.value as TaskPriority)}
-            >
-              <option value="LOW">Low</option>
-              <option value="MEDIUM">Medium</option>
-              <option value="HIGH">High</option>
-            </select>
-          </div>
         </div>
 
         {error && (
-          <p className="error-msg" role="alert">
+          <p
+            className="text-xs font-medium text-rose-600 dark:text-rose-400"
+            role="alert"
+          >
             {error}
           </p>
         )}
 
-        <div className="dialog-actions">
-          <button
-            type="button"
-            className="btn btn-ghost"
-            onClick={onClose}
-            disabled={saving}
-          >
+        <div className="flex justify-end gap-2 border-t border-zinc-100 pt-4 dark:border-zinc-800">
+          <Button variant="secondary" onClick={onClose} disabled={saving}>
             Cancel
-          </button>
-          <button type="submit" className="btn btn-primary" disabled={saving}>
-            {saving ? 'Saving...' : 'Save Changes'}
-          </button>
+          </Button>
+          <Button type="submit" variant="primary" disabled={saving}>
+            {saving ? 'Saving...' : 'Save changes'}
+          </Button>
         </div>
       </form>
     </dialog>
