@@ -1,0 +1,15 @@
+node_modules
+dist
+build
+coverage
+*.tsbuildinfo
+.git
+.gitignore
+.DS_Store
+.env
+.env.*
+logs
+*.log
+npm-debug.log*
+.vscode
+.idea
