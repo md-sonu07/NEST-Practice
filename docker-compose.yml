@@ -12,3 +12,16 @@ services:
       PORT: 3000
       API_PREFIX: ${API_PREFIX:-api/v1}
     restart: unless-stopped
+
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+      target: production
+    container_name: nest-dev-client
+    ports:
+      - "${CLIENT_PORT:-4000}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
