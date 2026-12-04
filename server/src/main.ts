@@ -18,6 +18,7 @@ async function bootstrap() {
   const config = getAppConfig();
   const app = await NestFactory.create(AppModule);
 
+  app.enableShutdownHooks();
   app.enableCors();
   app.setGlobalPrefix(config.apiPrefix);
 

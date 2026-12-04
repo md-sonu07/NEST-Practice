@@ -1,8 +1,8 @@
-node_modules
-dist
-build
-coverage
-*.tsbuildinfo
+**/node_modules
+**/dist
+**/build
+**/coverage
+**/*.tsbuildinfo
 .git
 .gitignore
 .DS_Store
